@@ -1,0 +1,48 @@
+@model IEnumerable<PlasticBagsFactory.Models.ProductionTask>
+@{
+    ViewData["Title"] = "My Production Tasks";
+}
+
+<h3 class="fw-bold mb-3">@L["MyProductionTasks"]</h3>
+
+<div class="card card-modern">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Order #</th>
+                    <th>Machine</th>
+                    <th>Target Qty</th>
+                    <th>Status</th>
+                    <th>Complete Task</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@(t.Order?.OrderNumber ?? "Internal")</td>
+                        <td>@t.MachineName</td>
+                        <td>@t.TargetQuantity Rolls</td>
+                        <td><span class="badge badge-soft-primary">@t.Status</span></td>
+                        <td>
+                            @if (t.Status != "Completed")
+                            {
+                                <form asp-action="CompleteTask" method="post" class="d-flex gap-2">
+                                    <input type="hidden" name="taskId" value="@t.Id" />
+                                    <input type="number" name="producedQuantity" value="@t.TargetQuantity" min="0" class="form-control form-control-sm" style="width:90px" title="Produced" required />
+                                    <input type="number" name="damagedRolls" value="0" min="0" class="form-control form-control-sm" style="width:80px" title="Damaged" required />
+                                    <button type="submit" class="btn btn-sm btn-success">Complete</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-success small">Produced: @t.ProducedQuantity (Damaged: @t.DamagedRolls)</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,123 @@
+@model IEnumerable<PlasticBagsFactory.Models.Product>
+@{
+    ViewData["Title"] = "Product Management";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">@L["ProductManagement"]</h3>
+        <p class="text-muted mb-0">@L["ProductManagementSub"]</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>@L["AddProduct"]</a>
+</div>
+
+@if ((int)ViewBag.MaterialAlerts > 0)
+{
+    <div class="alert alert-warning d-flex justify-content-between align-items-center mb-3">
+        <span><i class="bi bi-exclamation-triangle-fill me-2"></i>@(L.IsArabic ? $"يوجد {ViewBag.MaterialAlerts} مواد خام أقل من الحد الأدنى!" : $"{ViewBag.MaterialAlerts} raw material(s) are below minimum threshold!")</span>
+        <a asp-controller="Inventory" asp-action="Index" class="btn btn-sm btn-warning">@(L.IsArabic ? "إرسال أمر شراء" : "Send Purchase Order")</a>
+    </div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card kpi-card p-3">
+            <div class="text-muted small">Inventory Status</div>
+            <div class="fs-3 fw-bold">@ViewBag.TotalInventory <span class="fs-6 fw-normal text-muted">Rolls</span></div>
+            <div class="text-success small"><i class="bi bi-graph-up-arrow me-1"></i>Live stock count</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card kpi-card p-3">
+            <div class="text-muted small">Material Shortage Alert</div>
+            <div class="fs-3 fw-bold text-warning">@ViewBag.MaterialAlerts</div>
+            <div class="text-danger small">Requires attention</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card kpi-card p-3">
+            <div class="text-muted small">Active Products</div>
+            <div class="fs-3 fw-bold">@ViewBag.ActiveProducts</div>
+            <div class="text-muted small">In catalog</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card kpi-card p-3">
+            <div class="text-muted small">Estimated Sales Revenue</div>
+            <div class="fs-3 fw-bold">L.E. @(((decimal)ViewBag.EstimatedRevenue).ToString("N0"))</div>
+            <div class="text-success small">From active orders</div>
+        </div>
+    </div>
+</div>
+
+<div class="card card-modern p-3 mb-4">
+    <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-5">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Search by SKU or product name..." />
+        </div>
+        <div class="col-md-3">
+            <select name="category" class="form-select">
+                <option value="All">All Categories</option>
+                <option value="HDPE" selected="@(ViewBag.Category == "HDPE")">HDPE</option>
+                <option value="LDPE" selected="@(ViewBag.Category == "LDPE")">LDPE</option>
+                <option value="Biodegradable" selected="@(ViewBag.Category == "Biodegradable")">Biodegradable</option>
+                <option value="Trash Bags" selected="@(ViewBag.Category == "Trash Bags")">Trash Bags</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="status" class="form-select">
+                <option value="All">All Status</option>
+                <option value="In Stock" selected="@(ViewBag.Status == "In Stock")">In Stock</option>
+                <option value="Low Stock" selected="@(ViewBag.Status == "Low Stock")">Low Stock</option>
+                <option value="Out of Stock" selected="@(ViewBag.Status == "Out of Stock")">Out of Stock</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-outline-primary w-100">Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="card card-modern">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Product Name</th>
+                    <th>Product Type</th>
+                    <th>Price</th>
+                    <th>Quantity in Stock</th>
+                    <th>Availability Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var badgeClass = item.AvailabilityStatus switch
+                    {
+                        "In Stock" => "badge-soft-success",
+                        "Low Stock" => "badge-soft-warning",
+                        _ => "badge-soft-danger"
+                    };
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@item.Name</div>
+                            <div class="text-muted small">ID: #@item.SKU</div>
+                        </td>
+                        <td>@item.ProductType</td>
+                        <td class="fw-semibold">L.E. @item.Price.ToString("N2")</td>
+                        <td>@item.StockQuantity Rolls</td>
+                        <td><span class="badge rounded-pill @badgeClass">@item.AvailabilityStatus</span></td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this product?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

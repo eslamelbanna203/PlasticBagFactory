@@ -1,0 +1,53 @@
+@model IEnumerable<PlasticBagsFactory.Models.Order>
+@{
+    ViewData["Title"] = L["MyOrders"];
+}
+
+<h3 class="fw-bold mb-3">@(L.IsArabic ? "إدارة طلبات العملاء" : "Customer Orders Management")</h3>
+
+<div class="card card-modern">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Date</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th class="text-end">@L["Actions"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@o.OrderNumber</td>
+                        <td>@o.Customer?.FullName</td>
+                        <td>@o.OrderDate.ToString("yyyy-MM-dd")</td>
+                        <td class="fw-bold">L.E. @o.TotalAmount.ToString("N2")</td>
+                        <td>@o.PaymentMethod (@o.PaymentStatus)</td>
+                        <td><span class="badge badge-soft-primary">@o.Status</span></td>
+                        <td class="text-end">
+                            @if (o.Status == "Pending")
+                            {
+                                <form asp-action="Approve" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@o.Id" />
+                                    <button type="submit" class="btn btn-sm btn-success">@(L.IsArabic ? "اعتماد للإنتاج" : "Approve")</button>
+                                </form>
+                            }
+                            @if (o.Status == "Pending" || o.Status == "CancellationRequested")
+                            {
+                                <form asp-action="ConfirmCancel" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@o.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">@(L.IsArabic ? "تأكيد الإلغاء" : "Confirm Cancel")</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

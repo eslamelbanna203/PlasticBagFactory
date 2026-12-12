@@ -1,0 +1,151 @@
+@model IEnumerable<PlasticBagsFactory.Models.RawMaterial>
+@{
+    ViewData["Title"] = "Inventory & Procurement";
+    var suppliers = ViewBag.Suppliers as IList<PlasticBagsFactory.Models.ApplicationUser> ?? new List<PlasticBagsFactory.Models.ApplicationUser>();
+    var pos = ViewBag.PurchaseOrders as IList<PlasticBagsFactory.Models.PurchaseOrder> ?? new List<PlasticBagsFactory.Models.PurchaseOrder>();
+}
+
+<h3 class="fw-bold mb-3">@L["RawMaterialsProcurement"]</h3>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card card-modern p-3 mb-4">
+            <h5 class="fw-bold mb-3">Raw Materials Stock</h5>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Material</th>
+                            <th>In Stock</th>
+                            <th>Threshold</th>
+                            <th>Unit Price</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var m in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@m.Name</td>
+                                <td>@m.QuantityInStock @m.Unit</td>
+                                <td>@m.MinimumThreshold @m.Unit</td>
+                                <td>L.E. @m.UnitPrice.ToString("N2")</td>
+                                <td>
+                                    @if (m.IsLowStock)
+                                    {
+                                        <span class="badge badge-soft-danger">Low Stock Alert</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-soft-success">OK</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card card-modern p-3">
+            <h5 class="fw-bold mb-3">Purchase Orders</h5>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>PO #</th>
+                            <th>Supplier</th>
+                            <th>Material</th>
+                            <th>Qty</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var po in pos)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@po.PONumber</td>
+                                <td>@po.Supplier?.FullName</td>
+                                <td>@po.RawMaterial?.Name</td>
+                                <td>@po.Quantity</td>
+                                <td>
+                                    <span class="badge badge-soft-primary">@po.Status</span>
+                                    @if (!string.IsNullOrEmpty(po.ProblemNote))
+                                    {
+                                        <div class="text-danger small">@po.ProblemNote</div>
+                                    }
+                                </td>
+                                <td>
+                                    @if (User.IsInRole("Manager") && po.Status != "Delivered")
+                                    {
+                                        <form asp-action="ReceiveMaterials" method="post">
+                                            <input type="hidden" name="purchaseOrderId" value="@po.Id" />
+                                            <button type="submit" class="btn btn-sm btn-success">Receive</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @if (User.IsInRole("Manager"))
+    {
+        <div class="col-lg-5">
+            <div class="card card-modern p-3 mb-4">
+                <h5 class="fw-bold mb-3">Send Purchase Order</h5>
+                <form asp-action="SendPurchaseOrder" method="post">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Supplier</label>
+                        <select name="supplierId" class="form-select" required>
+                            @foreach (var s in suppliers)
+                            {
+                                <option value="@s.Id">@s.FullName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Raw Material</label>
+                        <select name="rawMaterialId" class="form-select" required>
+                            @foreach (var m in Model)
+                            {
+                                <option value="@m.Id">@m.Name (@m.Unit)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Quantity</label>
+                        <input type="number" name="quantity" step="1" min="1" value="500" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Expected Delivery</label>
+                        <input type="date" name="expectedDeliveryDate" class="form-control" />
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Send Purchase Order</button>
+                </form>
+            </div>
+
+            <div class="card card-modern p-3">
+                <h5 class="fw-bold mb-3">Add Raw Material</h5>
+                <form asp-action="AddMaterial" method="post">
+                    <div class="mb-2">
+                        <input type="text" name="name" class="form-control" placeholder="Material Name" required />
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-4"><input type="text" name="unit" class="form-control" value="kg" required /></div>
+                        <div class="col-4"><input type="number" name="quantityInStock" step="0.1" class="form-control" placeholder="Stock" required /></div>
+                        <div class="col-4"><input type="number" name="minimumThreshold" step="0.1" class="form-control" placeholder="Min" required /></div>
+                    </div>
+                    <div class="mb-2">
+                        <input type="number" name="unitPrice" step="0.01" class="form-control" placeholder="Unit Price (L.E.)" required />
+                    </div>
+                    <button type="submit" class="btn btn-outline-primary w-100">Add Material</button>
+                </form>
+            </div>
+        </div>
+    }
+</div>

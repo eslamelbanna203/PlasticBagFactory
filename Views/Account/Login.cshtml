@@ -1,0 +1,59 @@
+@inject PlasticBagsFactory.Services.LangService L
+@{
+    ViewData["Title"] = L["SignIn"];
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-5 col-lg-4">
+        <div class="card card-modern p-4">
+            <div class="text-center mb-3">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex p-3 mb-2">
+                    <i class="bi bi-lock-fill fs-4"></i>
+                </div>
+                <h4 class="fw-bold mb-1">@L["FactoryWeb"]</h4>
+                <p class="text-muted small">@L["LoginSubtitle"]</p>
+            </div>
+
+            <form asp-action="Login" method="post">
+                <div asp-validation-summary="All" class="text-danger small mb-2"></div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-uppercase">@L["UserNameEmail"]</label>
+                    <input type="email" name="email" id="loginEmail" class="form-control" placeholder="name@factory.com" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-uppercase">@L["Password"]</label>
+                    <input type="password" name="password" id="loginPassword" class="form-control" placeholder="••••••••" required />
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="rememberMe" id="rememberMe" />
+                    <label class="form-check-label small" for="rememberMe">@L["RememberMe"]</label>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 fw-semibold">@L["SignIn"]</button>
+            </form>
+
+            <div class="text-center mt-3">
+                <a asp-action="Register" class="small text-decoration-none">@L["CreateCustomerAccount"]</a>
+            </div>
+
+            <hr class="my-3" />
+            <div class="small text-muted mb-2 fw-semibold">@L["QuickDemoAccounts"]</div>
+            <div class="d-flex flex-wrap gap-1">
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="fillDemo('manager@factory.com')">Manager</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="fillDemo('accountant@factory.com')">Accountant</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="fillDemo('supervisor@factory.com')">Supervisor</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="fillDemo('worker1@factory.com')">Worker</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="fillDemo('customer@factory.com')">Customer</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="fillDemo('supplier@factory.com')">Supplier</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function fillDemo(email) {
+            document.getElementById('loginEmail').value = email;
+            document.getElementById('loginPassword').value = 'Factory@123';
+        }
+    </script>
+}

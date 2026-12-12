@@ -1,0 +1,54 @@
+@model IEnumerable<PlasticBagsFactory.Models.PurchaseOrder>
+@{
+    ViewData["Title"] = "Supplier Portal";
+}
+
+<h3 class="fw-bold mb-3">@L["SupplierPortalTitle"]</h3>
+
+<div class="card card-modern">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>PO #</th>
+                    <th>Material</th>
+                    <th>Quantity</th>
+                    <th>Total Cost</th>
+                    <th>Expected Delivery</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var po in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@po.PONumber</td>
+                        <td>@po.RawMaterial?.Name</td>
+                        <td>@po.Quantity @po.RawMaterial?.Unit</td>
+                        <td>L.E. @po.TotalCost.ToString("N2")</td>
+                        <td>@(po.ExpectedDeliveryDate?.ToString("yyyy-MM-dd") ?? "-")</td>
+                        <td><span class="badge badge-soft-primary">@po.Status</span></td>
+                        <td>
+                            @if (po.Status == "Sent")
+                            {
+                                <form asp-action="ConfirmOrder" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@po.Id" />
+                                    <button type="submit" class="btn btn-sm btn-success">Confirm PO</button>
+                                </form>
+                            }
+                            @if (po.Status != "Delivered")
+                            {
+                                <form asp-action="ReportProblem" method="post" class="d-inline-flex gap-1 ms-1">
+                                    <input type="hidden" name="id" value="@po.Id" />
+                                    <input type="text" name="problemNote" class="form-control form-control-sm" placeholder="Delay/shortage..." required />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Report</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

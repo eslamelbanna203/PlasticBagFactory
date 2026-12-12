@@ -1,0 +1,86 @@
+@model IEnumerable<PlasticBagsFactory.Models.Product>
+@{
+    ViewData["Title"] = "BagStore - Premium Plastic Bags";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="fw-bold mb-1">@L["PremiumPlasticBags"]</h3>
+        <p class="text-muted mb-0">@L["CatalogSubtitle"]</p>
+    </div>
+    <a asp-action="Cart" class="btn btn-dark"><i class="bi bi-cart3 me-1"></i>@L["MyCart"] (@ViewBag.CartCount)</a>
+</div>
+
+<div class="card card-modern p-3 mb-4">
+    <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-5">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="@L["SearchProducts"]" />
+        </div>
+        <div class="col-md-3">
+            <select name="category" class="form-select">
+                <option value="All">@L["AllCategories"]</option>
+                <option value="HDPE" selected="@(ViewBag.Category == "HDPE")">HDPE</option>
+                <option value="LDPE" selected="@(ViewBag.Category == "LDPE")">LDPE</option>
+                <option value="Biodegradable" selected="@(ViewBag.Category == "Biodegradable")">Biodegradable</option>
+                <option value="Trash Bags" selected="@(ViewBag.Category == "Trash Bags")">Trash Bags</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="sort" class="form-select">
+                <option value="price_asc" selected="@(ViewBag.Sort != "price_desc")">Price: Low to High</option>
+                <option value="price_desc" selected="@(ViewBag.Sort == "price_desc")">Price: High to Low</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">@L["Search"]</button>
+        </div>
+    </form>
+</div>
+
+<div class="row g-4">
+    @foreach (var item in Model)
+    {
+        <div class="col-md-6 col-lg-3">
+            <div class="card card-modern h-100 p-3 d-flex flex-column">
+                <div class="bg-light rounded-3 p-4 text-center mb-3">
+                    <i class="bi bi-bag-fill text-primary fs-1"></i>
+                </div>
+                <div class="text-uppercase small fw-bold text-primary mb-1">@item.ProductType</div>
+                <h6 class="fw-bold mb-1">@item.Name</h6>
+                <p class="text-muted small flex-grow-1">@item.Description</p>
+                <div class="small text-muted mb-2">
+                    Availability:
+                    @if (item.StockQuantity > 0)
+                    {
+                        <span class="text-success fw-semibold">@item.StockQuantity in stock</span>
+                    }
+                    else
+                    {
+                        <span class="text-danger fw-semibold">Made to Order</span>
+                    }
+                </div>
+                <form asp-action="AddToCart" method="post" class="mt-2">
+                    <input type="hidden" name="productId" value="@item.Id" />
+                    <div class="row g-1 mb-2">
+                        <div class="col-6">
+                            <input type="text" name="size" class="form-control form-control-sm" value="@item.DefaultSize" placeholder="Size" />
+                        </div>
+                        <div class="col-6">
+                            <input type="text" name="color" class="form-control form-control-sm" value="@item.DefaultColor" placeholder="Color" />
+                        </div>
+                        <div class="col-6">
+                            <input type="number" name="weightKg" step="0.5" min="0.5" class="form-control form-control-sm" value="@item.DefaultWeightKg" title="Weight (kg)" />
+                        </div>
+                        <div class="col-6">
+                            <input type="number" name="quantity" min="1" class="form-control form-control-sm" value="1" title="Quantity" />
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold fs-5">L.E. @item.Price.ToString("N2")</span>
+                        <button type="submit" class="btn btn-dark btn-sm"><i class="bi bi-cart-plus me-1"></i>@L["Add"]</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    }
+</div>

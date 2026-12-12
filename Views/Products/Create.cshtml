@@ -1,0 +1,61 @@
+@model PlasticBagsFactory.Models.Product
+@{
+    ViewData["Title"] = "Add Product";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card card-modern p-4">
+            <h4 class="fw-bold mb-3">Add New Product</h4>
+            <form asp-action="Create" method="post">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">SKU</label>
+                        <input asp-for="SKU" class="form-control" placeholder="ROLL-2420" required />
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label small fw-semibold">Product Name</label>
+                        <input asp-for="Name" class="form-control" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Product Type</label>
+                        <select asp-for="ProductType" class="form-select">
+                            <option>HDPE</option>
+                            <option>LDPE</option>
+                            <option>Biodegradable</option>
+                            <option>Trash Bags</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Price (L.E.)</label>
+                        <input asp-for="Price" type="number" step="0.01" class="form-control" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Stock Quantity</label>
+                        <input asp-for="StockQuantity" type="number" class="form-control" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Default Size</label>
+                        <input asp-for="DefaultSize" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Default Color</label>
+                        <input asp-for="DefaultColor" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Default Weight (kg)</label>
+                        <input asp-for="DefaultWeightKg" type="number" step="0.1" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Description</label>
+                        <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Save Product</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

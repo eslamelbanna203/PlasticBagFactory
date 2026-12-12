@@ -1,0 +1,53 @@
+@model PlasticBagsFactory.Models.Invoice
+@{
+    ViewData["Title"] = "Invoice " + Model.InvoiceNumber;
+}
+
+<div class="card card-modern p-4 mx-auto" style="max-width: 750px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-0">@L["AppTitle"]</h4>
+            <div class="text-muted small">Invoice #@Model.InvoiceNumber</div>
+        </div>
+        <button onclick="window.print()" class="btn btn-primary btn-sm d-print-none"><i class="bi bi-printer me-1"></i>Print</button>
+    </div>
+    <div class="row mb-3 small">
+        <div class="col-6">
+            <strong>Customer:</strong> @Model.Order?.Customer?.FullName<br />
+            <strong>Address:</strong> @Model.Order?.DeliveryAddress<br />
+            <strong>Phone:</strong> @Model.Order?.PhoneNumber
+        </div>
+        <div class="col-6 text-end">
+            <strong>Date:</strong> @Model.IssuedDate.ToString("yyyy-MM-dd")<br />
+            <strong>Method:</strong> @Model.PaymentMethod<br />
+            <strong>Status:</strong> @Model.PaymentStatus
+        </div>
+    </div>
+    <table class="table table-bordered table-sm">
+        <thead class="table-light">
+            <tr>
+                <th>Product</th>
+                <th>Specs</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Order != null)
+            {
+                foreach (var item in Model.Order.Items)
+                {
+                    <tr>
+                        <td>@item.Product?.Name</td>
+                        <td>@item.Size / @item.Color / @item.WeightKg kg</td>
+                        <td>@item.Quantity</td>
+                        <td>L.E. @item.UnitPrice.ToString("N2")</td>
+                        <td>L.E. @item.LineTotal.ToString("N2")</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+    <div class="text-end fs-5 fw-bold mt-2">Total: L.E. @Model.Amount.ToString("N2")</div>
+</div>
