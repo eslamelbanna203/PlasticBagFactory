@@ -36,24 +36,6 @@
     </div>
 </div>
 
-@section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-    <script>
-        new Chart(document.getElementById('financeChart'), {
-            type: 'bar',
-            data: {
-                labels: ['Sales', 'Salaries', 'Purchases'],
-                datasets: [{
-                    label: 'L.E.',
-                    data: [@ViewBag.TotalSales, @ViewBag.TotalSalaries, @ViewBag.TotalPurchases],
-                    backgroundColor: ['#198754', '#0d6efd', '#dc3545']
-                }]
-            },
-            options: { plugins: { legend: { display: false } } }
-        });
-    </script>
-}
-
 <div class="row g-4">
     <div class="col-lg-7">
         <div class="card card-modern p-3 mb-4">
